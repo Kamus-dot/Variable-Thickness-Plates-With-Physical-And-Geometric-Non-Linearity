@@ -12,13 +12,12 @@ namespace CorrosionModel
     public partial class MathCorrosionModel
     {
         /// <summary>
-        /// Рассчитывает физические свойства пластины
+        /// Рассчитывает физические свойства пластины при физической нелинейности
         /// </summary>
-        /// <param name="JF">Флаг физической линейности</param>
         /// <param name="SIG">Зависимость напряжения от деформации</param>
-        public void INTEGER(double omega, Func<double, double> SIG)
-        {
-
+        /// <param name="omega">Коэффициент релаксации</param>
+        public void PhysicalProperties(Func<double, double> SIG, double omega = 1)
+        {   
             int N1 = N + 1;
             int NT1 = NT + 1;
 
@@ -30,7 +29,7 @@ namespace CorrosionModel
             double[] S6 = new double[NT1];
             double GOM = 3 * OMY;
             EMIN = EO;
-            DeformationIntesivity(false);
+            DeformationIntesivity();
 
             if (CorrosionModel == CorrosionModels.Gutman)
             {
@@ -57,7 +56,7 @@ namespace CorrosionModel
                     for (int K = 0; K < NT1; K++)
                     {
                         // Деформация с учётом кривизны
-                        double EI = DEF_INT[I, J, K];
+                        double EI = DefInt[I, J, K];
                         double HP; // - Коэффициент Пуассона 
                         double G; // - Модуль сдвига
 
@@ -116,8 +115,10 @@ namespace CorrosionModel
             }
             Extrapolation();
         }
-
-        public void INTEGER()
+        /// <summary>
+        /// Рассчитывает физические свойства пластины при физической линейности
+        /// </summary>
+        public void PhysicalProperties()
         {
             int N1 = N + 1;
             for (int I = 0; I < N1; I++)

@@ -14,9 +14,12 @@ using System.Linq;
 using System.Net.WebSockets;
 using System.Numerics;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
 using System.Windows.Media.Imaging;
 using System.Windows.Media.Media3D;
+using System.Windows.Navigation;
 using WPFPlateModel.Models;
 using static System.Windows.Forms.VisualStyles.VisualStyleElement.TrayNotify;
 using Color = System.Windows.Media.Color;
@@ -64,7 +67,18 @@ namespace WPFPlateModel.ViewModels
         private HelixToolkit.Wpf.SharpDX.Material modelMaterial;
         public HelixToolkit.Wpf.SharpDX.Material AxisModelMaterial { get; }
 
+        public double Limit { get; set; }
+
         public Stream? BackgroundTexture { get; }
+        public RelayCommand<double> RotationCommand => new(execute: Rotation);
+
+        public void Rotation(double width)
+        {
+           if (width == 0)
+            {
+                Storyboard anim = new Storyboard();
+            }
+        }
         public MainViewModel() : this(new PlateModel()) { }
         public MainViewModel(PlateModel plate)
         {
@@ -73,10 +87,10 @@ namespace WPFPlateModel.ViewModels
             {
                 _plate.Start();
                 _plate.StartLoad();
-                _plate.Cycle(_plate.PLAST);
+                _plate.Cycle(_plate.Plast);
             }
             catch (Exception e) { MessageBox.Show(e.Message); }
-
+            Limit = _plate.Plast(_plate.MaxEI);
             effectsManager = new DefaultEffectsManager();
 
             // Камера
@@ -94,209 +108,211 @@ namespace WPFPlateModel.ViewModels
             lineBuilder.AddLine(Vector3.Zero, Vector3.UnitZ * 1.5f);
             AxisModel = lineBuilder.ToLineGeometry3D();
             AxisModel.Colors = AxisModel.Positions is null ? null : new Color4Collection(AxisModel.Positions.Count)
-        {
+            {
             Colors.Red.ToColor4(),
             Colors.Red.ToColor4(),
             Colors.Green.ToColor4(),
             Colors.Green.ToColor4(),
             Colors.Blue.ToColor4(),
             Colors.Blue.ToColor4()
-        };
+            };
             AxisModelMaterial = new LineArrowHeadMaterial()
             {
                 Color = Colors.White,
                 ArrowSize = 0.05
             };
             model = ModelMeshSetUp();
-            modelMaterial = modelMaterial = new PBRMaterial
-            {
-                AlbedoColor = Colors.DarkOrange.ToColor4(), 
-                MetallicFactor = 0.8,                      
-                RoughnessFactor = 0.3,                     
-                EnableAutoTangent = true,                   
-            };
-            model.IsDynamic = true;
-            modelTransform = new Media3D.TranslateTransform3D(0, 0, 0);
+            var palette = Enumerable.Range(0, 12)
+                         .Select(i => GetHeatMapColor(i / 11f))
+                         .ToList();
 
+            modelMaterial = new ColorStripeMaterial
+            {
+                ColorStripeX = palette,
+                ColorStripeXEnabled = true,
+                ColorStripeYEnabled = false,
+                DiffuseColor = Colors.White.ToColor4(),
+            };
+
+            //modelMaterial = new PBRMaterial
+            //{
+            //    AlbedoColor = Colors.DarkOrange.ToColor4(),
+            //    MetallicFactor = 0.5,
+            //    RoughnessFactor = 0.5,
+            //    EnableAutoTangent = true,
+            //};
+            //model.IsDynamic = true;
+            //modelTransform = new Media3D.TranslateTransform3D(0, 0, 0);
         }
 
+
         /// <summary>
-        /// Постороение модели типа MeshGeometry3D, которое выполняется в Dispatcher
+        /// Постороение модели типа MeshGeometry3D
         /// </summary>
         private MeshGeometry3D ModelMeshSetUp()
         {
-            var meshBuilder = new MeshBuilder(true, true, true);
+            var meshBuilder = new MeshBuilder(false, true, true);
             int N = _plate.N;
-            int N_Times2 = 2 * N;
+            int N2 = 2 * N;
+            int N21 = N2 + 1;
             float _H0_Div2 = -(float)_plate.H0 / 2.0f;
-            float Step = 1.0f / N_Times2;
-
-            for (int i = 0; i < N_Times2; i++)
+            float Step = 1.0f / N2;
+            double min = _plate.Plast(_plate.MinEI);
+            FastList<Vector3> upPos = [];
+            FastList<Vector3> dnPos = [];
+            FastList<Vector2> upTextCoords = [];
+            FastList<Vector2> dnTextCoords = [];
+            try
             {
-                for (int j = 0; j < N_Times2; j++)
+                for (int i = 0; i < N21; i++)
                 {
-                    MeshBuilding(i, j);
+                    for (int j = 0; j < N21; j++)
+                    {
+                        upPos.Add(VectorBuild(i, j, 1));
+                        dnPos.Add(VectorBuild(i, j, 0));
+                        upTextCoords.Add(new Vector2(ColorCoeffiсient(i, j, 1), 0f));
+                        dnTextCoords.Add(new Vector2(ColorCoeffiсient(i, j, 0), 0f));
+                    }
+                }
+                meshBuilder.TextureCoordinates.AddAll(upTextCoords);
+                meshBuilder.TextureCoordinates.AddAll(dnTextCoords);
+                // Верхняя грань
+                for (int i = 0; i < upPos.Count; i++)
+                {
+                    meshBuilder.Positions.Add(upPos[i]);
+                }
+
+                int limitUp = meshBuilder.Positions.Count;
+                int limit = limitUp - N21;
+
+                for (int i = 0; i < limit; i++)
+                {
+                    if (!(i % N21 == 0))
+                    {
+                        meshBuilder.TriangleIndices.Add(i);
+                        meshBuilder.TriangleIndices.Add(i + N2);
+                        meshBuilder.TriangleIndices.Add(i + N21);
+                    }
+
+                    if (!((i + 1) % N21 == 0))
+                    {
+                        meshBuilder.TriangleIndices.Add(i + N21);
+                        meshBuilder.TriangleIndices.Add(i + 1);
+                        meshBuilder.TriangleIndices.Add(i);
+                    }
+                }
+
+                // Нижняя грань
+                for (int i = 0; i < dnPos.Count; i++)
+                {
+                    meshBuilder.Positions.Add(dnPos[i]);
+                }
+                int limitDn = meshBuilder.Positions.Count;
+                limit = limitDn - N21;
+
+                for (int i = limitUp; i < limit; i++)
+                {
+
+                    if (!((i + 1) % N21 == 0))
+                    {
+                        meshBuilder.TriangleIndices.Add(i);
+                        meshBuilder.TriangleIndices.Add(i + 1);
+                        meshBuilder.TriangleIndices.Add(i + N21);
+                    }
+
+                    if (!(i % N21 == 0))
+                    {
+                        meshBuilder.TriangleIndices.Add(i + N21);
+                        meshBuilder.TriangleIndices.Add(i + N2);
+                        meshBuilder.TriangleIndices.Add(i);
+                    }
+                }
+                // Боковые грани
+                for (int i = 0; i < N2; i++)
+                {
+                    int i1 = i + 1;
+                    meshBuilder.TriangleIndices.Add(i);
+                    meshBuilder.TriangleIndices.Add(i1);
+                    meshBuilder.TriangleIndices.Add(i + limitUp);
+
+                    meshBuilder.TriangleIndices.Add(i1);
+                    meshBuilder.TriangleIndices.Add(i1 + limitUp);
+                    meshBuilder.TriangleIndices.Add(i + limitUp);
+
+                    meshBuilder.TriangleIndices.Add(limitUp - i1);
+                    meshBuilder.TriangleIndices.Add(limitDn - i - 2);
+                    meshBuilder.TriangleIndices.Add(limitDn - i1);
+
+                    meshBuilder.TriangleIndices.Add(limitUp - i1);
+                    meshBuilder.TriangleIndices.Add(limitUp - i - 2);
+                    meshBuilder.TriangleIndices.Add(limitDn - i - 2);
+
+                    meshBuilder.TriangleIndices.Add(i * N21 + limitUp);
+                    meshBuilder.TriangleIndices.Add(i1 * N21);
+                    meshBuilder.TriangleIndices.Add(i * N21);
+
+                    meshBuilder.TriangleIndices.Add(i * N21 + limitUp);
+                    meshBuilder.TriangleIndices.Add(i1 * N21 + limitUp);
+                    meshBuilder.TriangleIndices.Add(i1 * N21);
+
+                    meshBuilder.TriangleIndices.Add(N2 + i1 * N21);
+                    meshBuilder.TriangleIndices.Add(N2 + i * N21 + limitUp);
+                    meshBuilder.TriangleIndices.Add(N2 + i * N21);
+
+                    meshBuilder.TriangleIndices.Add(N2 + i1 * N21);
+                    meshBuilder.TriangleIndices.Add(N2 + i1 * N21 + limitUp);
+                    meshBuilder.TriangleIndices.Add(N2 + i * N21 + limitUp);
                 }
             }
-            return meshBuilder.ToMeshGeometry3D();
+            catch (Exception e)
+            {
+                MessageBox.Show(e.Message);
+                throw;
+            }
+            var mesh = meshBuilder.ToMeshGeometry3D();
+            mesh.UpdateTextureCoordinates();
+            mesh.UpdateNormals();
+            return mesh;
 
-            //void QuarterDefinition(int i, int j)
-            //{
-            //    if (i == N || j == N) return;
-            //    int dim = 1;
-            //    float cutStep = Step / dim;
-            //    int i_flag = i > N ? -1 : 1;
-            //    int j_flag = j > N ? -1 : 1;
-
-            //    float SI = i * Step;
-            //    float SJ = j * Step;
-
-            //    if (i_flag < 0) i = N_Times2 - i;
-            //    if (j_flag < 0) j = N_Times2 - j;
-
-            //    float Ux = Step * (float)_plate.EX[i, j, _plate.NT];
-            //    float Udxx = (Step * (float)_plate.EX[i + 1, j, _plate.NT] - Ux) / dim;
-            //    float Udxy = (Step * (float)_plate.EX[i, j + 1, _plate.NT] - Ux) / dim;
-            //    float Udx = (Step * (float)_plate.EX[i + 1, j + 1, _plate.NT] - Ux) / dim;
-
-            //    float Uy = Step * (float)_plate.EY[i, j, _plate.NT];
-            //    float Udyx = (Step * (float)_plate.EY[i + 1, j, _plate.NT] - Uy) / dim;
-            //    float Udyy = (Step * (float)_plate.EY[i, j + 1, _plate.NT] - Uy) / dim;
-            //    float Udy = (Step * (float)_plate.EY[i + 1, j + 1, _plate.NT] - Uy) / dim;
-
-            //    float Dx = Step * (float)_plate.EX[i, j, 0];
-            //    float Ddxx = (Step * (float)_plate.EX[i + 1, j, 0] - Ux) / dim;
-            //    float Ddxy = (Step * (float)_plate.EX[i, j + 1, 0] - Ux) / dim;
-            //    float Ddx = (Step * (float)_plate.EX[i + 1, j + 1, 0] - Ux) / dim;
-
-            //    float Dy = Step * (float)_plate.EY[i, j, 0];
-            //    float Ddyx = (Step * (float)_plate.EY[i + 1, j, 0] - Uy) / dim;
-            //    float Ddyy = (Step * (float)_plate.EY[i, j + 1, 0] - Uy) / dim;
-            //    float Ddy = (Step * (float)_plate.EY[i + 1, j + 1, 0] - Uy) / dim;
-
-            //    float HW0 = _H0_Div2 - (float)_plate.WXY[i, j];
-            //    float HW0dx = (_H0_Div2 - (float)_plate.WXY[i + 1, j] - HW0) / dim;
-            //    float HW0dy = (_H0_Div2 - (float)_plate.WXY[i, j + 1] - HW0) / dim;
-            //    float HW0d = (_H0_Div2 - (float)_plate.WXY[i + 1, j + 1] - HW0) / dim;
-
-            //    float H = (float)_plate.H[i, j];
-            //    float Hdx = ((float)_plate.H[i + 1, j] - H) / dim;
-            //    float Hdy = ((float)_plate.H[i, j + 1] - H) / dim;
-            //    float Hd = ((float)_plate.H[i + 1, j + 1] - H) / dim;
-
-            //    for (int k = 0; k < dim; k++)
-            //    {
-            //        for (int m = 0; m < dim; m++)
-            //        {
-            //            float m1Stepx = i_flag * (m + 1) * cutStep;
-            //            float m1Stepy = j_flag * (m + 1) * cutStep;
-
-            //            Vector3 Up1 = new(SI + Ux + m * Udxx,
-            //                SJ + Uy + m * Udyx, H + HW0 + m * (HW0dx + Hdx));
-            //            Vector3 Up2 = new(SI + Ux + m * Udxx + Udxy,
-            //                SJ + m1Stepy + Uy + m * Udyx + Udyy, H + Hdy + HW0 + HW0dy + m * (HW0dx + Hdx));
-            //            Vector3 Up3 = new(SI + m1Stepx + Ux + m * Udxx + Udx,
-            //                SJ + m1Stepy + Uy + m * Udyx + Udy, H + Hd + HW0 + HW0d + m * (HW0dx + Hdx));
-            //            Vector3 Up4 = new(SI + m1Stepx + Ux + (m + 1) * Udxx,
-            //                SJ + Uy + (m + 1) * Udyx, H + HW0 + (m + 1) * (HW0dx + Hdx));
-
-            //            Vector3 Dn1 = new(SI + Dx + m * Ddxx,
-            //                SJ + Dy + m * Ddyx, HW0 + m * HW0dx);
-            //            Vector3 Dn2 = new(SI + Dx + m * Ddxx + Ddxy,
-            //                SJ + m1Stepy + m * Ddyx + Dy + Ddyy, HW0 + HW0dy + m * HW0dx);
-            //            Vector3 Dn3 = new(SI + m1Stepx + Dx + m * Ddxx + Ddx,
-            //                SJ + m1Stepy + m * Ddyx + Ddy, HW0 + HW0d + m * HW0dx);
-            //            Vector3 Dn4 = new(SI + m1Stepx + Dx + (m + 1) * Ddxx,
-            //                SJ + Dy + (m + 1) * Ddyx, HW0 + (m + 1) * HW0dx);
-
-            //            if (i_flag * j_flag > 0)
-            //            {
-            //                // Верхняя грань
-            //                meshBuilder.AddQuad(Up1, Up4, Up3, Up2);
-            //                // Нижняя грань
-            //                meshBuilder.AddQuad(Dn1, Dn2, Dn3, Dn4);
-
-            //                // Боковые грани
-            //                if (j == 0) meshBuilder.AddQuad(Up1, Dn1, Dn4, Up4);
-            //                if (i == 0) meshBuilder.AddQuad(Dn1, Up1, Up2, Dn2);
-            //            }
-            //            else
-            //            {
-            //                // Верхняя грань
-            //                meshBuilder.AddQuad(Up1, Up2, Up3, Up4);
-            //                // Нижняя грань
-            //                meshBuilder.AddQuad(Dn1, Dn4, Dn3, Dn2);
-
-            //                // Боковые грани
-            //                if (j == 0) meshBuilder.AddQuad(Up1, Up4, Dn4, Dn1);
-            //                if (i == 0) meshBuilder.AddQuad(Up1, Dn1, Dn2, Up2);
-            //            }
-            //            Ux += Udxy;
-            //            Uy += Udyy;
-            //            Dx += Ddxy;
-            //            Dy += Ddyy;
-            //            HW0 += HW0dy;
-            //            H += Hdy;
-            //        }
-            //    }
-            //}
-            void MeshBuilding(int i, int j)
+            Vector3 VectorBuild(int i, int j, int z)
             {
                 int i_flag = i < N ? 1 : -1;
                 int j_flag = j < N ? 1 : -1;
 
                 float SI = i * Step;
-                float SI1 = (i + 1) * Step;
                 float SJ = j * Step;
-                float SJ1 = (j + 1) * Step;
 
-                if (i_flag < 0) i = N_Times2 - i;
-                if (j_flag < 0) j = N_Times2 - j;
-                try
-                {
-                    Vector3 Up1 = new(SI + Step * (float)_plate.dU_dX[i, j, 1],
-                        SJ + Step * (float)_plate.dV_DY[i, j, 0],
-                        (float)_plate.H[i, j] + _H0_Div2 - (float)_plate.WXY[i, j]);
-                    Vector3 Up2 = new(SI + Step * (float)_plate.dU_dX[i, j + j_flag, 1],
-                        SJ1 + Step * (float)_plate.dV_DY[i, j + j_flag, 1],
-                        (float)_plate.H[i, j + j_flag] + _H0_Div2 - (float)_plate.WXY[i, j + j_flag]);
-                    Vector3 Up3 = new(SI1 + Step * (float)_plate.dU_dX[i + i_flag, j + j_flag, 1],
-                        SJ1 + Step * (float)_plate.dV_DY[i + i_flag, j + j_flag, 1],
-                        (float)_plate.H[i + i_flag, j + j_flag] + _H0_Div2 - (float)_plate.WXY[i + i_flag, j + j_flag]);
-                    Vector3 Up4 = new(SI1 + Step * (float)_plate.dU_dX[i + i_flag, j, 1],
-                        SJ + Step * (float)_plate.dV_DY[i + i_flag, j, 1],
-                        (float)_plate.H[i + i_flag, j] + _H0_Div2 - (float)_plate.WXY[i + i_flag, j]);
-                    Vector3 Dn1 = new(SI + Step * (float)_plate.dU_dX[i, j, 0],
-                        SJ + Step * (float)_plate.dV_DY[i, j, 0],
-                        _H0_Div2 - (float)_plate.WXY[i, j]);
-                    Vector3 Dn2 = new(SI + Step * (float)_plate.dU_dX[i, j + j_flag, 0],
-                        SJ1 + Step * (float)_plate.dV_DY[i, j + j_flag, 0],
-                        _H0_Div2 - (float)_plate.WXY[i, j + j_flag]);
-                    Vector3 Dn3 = new(SI1 + Step * (float)_plate.dU_dX[i + i_flag, j + j_flag, 0],
-                        SJ1 + Step * (float)_plate.dV_DY[i + i_flag, j + j_flag, 0],
-                        _H0_Div2 - (float)_plate.WXY[i + i_flag, j + j_flag]);
-                    Vector3 Dn4 = new(SI1 + Step * (float)_plate.dU_dX[i + i_flag, j, 0],
-                        SJ + Step * (float)_plate.dV_DY[i + i_flag, j, 0],
-                        _H0_Div2 - (float)_plate.WXY[i + i_flag, j]);
+                if (i_flag < 0) i = N2 - i;
+                if (j_flag < 0) j = N2 - j;
 
-                    // Верхняя грань
-                    meshBuilder.AddQuad(Up1, Up4, Up3, Up2);
-                    // Нижняя грань
-                    meshBuilder.AddQuad(Dn1, Dn2, Dn3, Dn4);
+                return new Vector3(SI + Step * (float)_plate.U[i, j, z],
+                    SJ + Step * (float)_plate.V[i, j, z],
+                    z * (float)_plate.H[i, j] + _H0_Div2 - (float)_plate.WXY[i, j]);
+            }
 
-                    // Боковые грани
-                    if (j == 0) meshBuilder.AddQuad(Up1, Dn1, Dn4, Up4);
-                    else if (j + j_flag == 0) meshBuilder.AddQuad(Dn2, Up2, Up3, Dn3);
-                    if (i == 0) meshBuilder.AddQuad(Dn1, Up1, Up2, Dn2);
-                    else if (i + i_flag == 0) meshBuilder.AddQuad(Up4, Dn4, Dn3, Up3);
+            float ColorCoeffiсient(int i, int j, int z)
+            {
+                int N2 = 2 * _plate.N;
+                if (i > _plate.N) i = N2 - i;
+                if (j > _plate.N) j = N2 - j;
 
-                }
-                catch (Exception e)
-                {
-                    MessageBox.Show(e.Message + $"at {i}, {j}");
-                }
+                return (float)((_plate.Plast(_plate.DefInt[i, j, z]) - min) / Limit);
             }
         }
+
+        /// <summary>
+        /// Инженерная тепловая палитра (Jet): 0.0 = Синий (мин), 0.5 = Зеленый, 1.0 = Красный (макс)
+        /// </summary>
+        private static Color4 GetHeatMapColor(float t)
+        {
+            t = Math.Clamp(t, 0f, 1f);
+
+            float r = Math.Clamp(1.5f - Math.Abs(4f * t - 3f), 0f, 1f);
+            float g = Math.Clamp(1.5f - Math.Abs(4f * t - 2f), 0f, 1f);
+            float b = Math.Clamp(1.5f - Math.Abs(4f * t - 1f), 0f, 1f);
+
+            return new Color4(r, g, b, 1.0f);
+        } 
     }
 }
 

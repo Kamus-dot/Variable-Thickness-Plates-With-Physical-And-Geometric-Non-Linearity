@@ -7,14 +7,9 @@
     </ResourceDictionary.MergedDictionaries>
 
     <SolidColorBrush x:Key="EntranceBackgroundBrush" Color="#CFCFCF"/>
-    <SolidColorBrush x:Key="CardBackgroundBrush" Color="#FFFFFFFF"/>
-    <SolidColorBrush x:Key="CardBorderBrush" Color="#FFE2E8F0"/>
     <SolidColorBrush x:Key="PrimaryAccentBrush" Color="{StaticResource ControlMediumColor}"/>
     <SolidColorBrush x:Key="PrimaryHoverBrush" Color="{StaticResource ControlMouseOverColor}"/>
     <SolidColorBrush x:Key="PrimaryPressedBrush" Color="{StaticResource ControlPressedColor}"/>
-    <SolidColorBrush x:Key="TextHeaderBrush" Color="{StaticResource ControlMediumColor}"/>
-    <SolidColorBrush x:Key="TextLabelBrush" Color="#FF374151"/>
-    <SolidColorBrush x:Key="TextMutedBrush" Color="#FF6B7280"/>
     <SolidColorBrush x:Key="InputBorderBrush" Color="{StaticResource BorderLightColor}"/>
     <SolidColorBrush x:Key="InputHoverBorderBrush" Color="{StaticResource ControlMediumColor}"/>
     <SolidColorBrush x:Key="InputFocusBorderBrush" Color="{StaticResource ControlDarkColor}"/>
@@ -35,51 +30,6 @@
             <Setter Property="Background" Value="{DynamicResource PrimaryHoverBrush}"/>
         </Style.Setters>
     </Style>
-
-    <Style x:Key="CardBorderStyle" TargetType="Border">
-        <Setter Property="Background" Value="{StaticResource CardBackgroundBrush}"/>
-        <Setter Property="BorderBrush" Value="{StaticResource CardBorderBrush}"/>
-        <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="CornerRadius" Value="8"/>
-        <Setter Property="Padding" Value="16,14"/>
-        <Setter Property="Margin" Value="0,0,0,14"/>
-        <Setter Property="Effect">
-            <Setter.Value>
-                <DropShadowEffect BlurRadius="12"
-                   ShadowDepth="2"
-                   Direction="270"
-                   Color="#FF211AA9"
-                   Opacity="0.06"/>
-            </Setter.Value>
-        </Setter>
-    </Style>
-
-    <Style x:Key="SectionHeaderStyle" TargetType="TextBlock">
-        <Setter Property="FontFamily" Value="Segoe UI"/>
-        <Setter Property="FontSize" Value="13.5"/>
-        <Setter Property="FontWeight" Value="Bold"/>
-        <Setter Property="Foreground" Value="{StaticResource TextHeaderBrush}"/>
-        <Setter Property="Margin" Value="0,0,0,10"/>
-    </Style>
-
-    <Style x:Key="SectionSubheaderStyle" TargetType="TextBlock">
-        <Setter Property="FontFamily" Value="Segoe UI"/>
-        <Setter Property="FontSize" Value="12"/>
-        <Setter Property="FontWeight" Value="Normal"/>
-        <Setter Property="Foreground" Value="{StaticResource TextMutedBrush}"/>
-        <Setter Property="Margin" Value="0,-6,0,8"/>
-    </Style>
-
-    <Style TargetType="Label">
-        <Setter Property="FontFamily" Value="Segoe UI"/>
-        <Setter Property="FontSize" Value="12"/>
-        <Setter Property="FontWeight" Value="SemiBold"/>
-        <Setter Property="Foreground" Value="{StaticResource TextLabelBrush}"/>
-        <Setter Property="Padding" Value="0,3,0,3"/>
-        <Setter Property="Margin" Value="0,4,0,2"/>
-        <Setter Property="VerticalAlignment" Value="Center"/>
-    </Style>
-
 
     <ControlTemplate x:Key="ValidationErrorTemplate">
         <Border BorderBrush="#ff5c82" 

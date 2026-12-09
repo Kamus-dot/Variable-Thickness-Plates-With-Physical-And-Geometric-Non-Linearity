@@ -15,7 +15,7 @@ namespace CorrosionModel
         /// <param name="x">Значение интенсивности деформации</param>
         /// <returns></returns>
         /// <exception cref="NullReferenceException"></exception>
-        public double PLAST(double x)
+        public double Plast(double x)
         {
             if (JF)
             {

@@ -29,7 +29,7 @@ namespace CorrosionModel
                 for (int j = 0; j < N1; j++)
                 {
                     double Func = (A + B * Exp(Beta * t - 1)) / Exp(Beta * t);
-                    double Sigma = Def_Tens(DEF_INT[i, j, NT]);
+                    double Sigma = Def_Tens(DefInt[i, j, NT]);
                     double corr = Func * (1 + K * Sigma) * Delta_t;
                     Corrosion[i + 1, j + 1] += corr;
                     H[i, j] -= corr;

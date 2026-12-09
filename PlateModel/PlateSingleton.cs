@@ -9,7 +9,7 @@ using WPFPlateModel.Models;
 namespace WPFPlateModel
 {
     /// <summary>
-    /// Хранилище состояния пластины между итерациями
+    /// Хранилище состояний пластины
     /// </summary>
     public partial class PlateStateStorage : ObservableObject
     {

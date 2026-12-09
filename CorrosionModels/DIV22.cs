@@ -103,12 +103,12 @@ namespace CorrosionModel
 
             TENS_AVG = new double[N1, N1];
 
-            DEF_INT = new double[N1, N1, NT1];
+            DefInt = new double[N1, N1, NT1];
             EX = new double[N1, N1, NT1];
             EY = new double[N1, N1, NT1];
             EXY = new double[N1, N1, NT1];
-            dU_dX = new double[N1, N1, 2];
-            dV_DY = new double[N1, N1, 2];
+            U = new double[N1, N1, 2];
+            V = new double[N1, N1, 2];
             Resilience = new double[N1, N1, NT1];
 
             A = new double[N4, N4];

@@ -219,7 +219,7 @@ namespace CorrosionModel
         /// <summary>
         /// Интенсивность деформации для каждной точки
         /// </summary>
-        public double[,,] DEF_INT { get; set; }
+        public double[,,] DefInt { get; set; }
         /// <summary>
         /// <summary>
         /// Среднее напряжение на верхнем слое пластины
@@ -247,11 +247,11 @@ namespace CorrosionModel
         ///<summary>
         /// Перемещения по x
         ///</summary>
-        public double[,,] dU_dX { get; set; }
+        public double[,,] U { get; set; }
         ///<summary>
         /// Перемещения по y
         ///</summary>
-        public double[,,] dV_DY { get; set; }
+        public double[,,] V { get; set; }
         /// <summary>
         /// Конечное значение поперечной нагрузки
         /// </summary>
@@ -319,12 +319,16 @@ namespace CorrosionModel
         /// </summary>
         public enum CorrosionModels { Dolinskyi, Gutman };
         public CorrosionModels CorrosionModel { get; set; }
+        /// <summary>
+        ///  Модуль упругости в каждой точке
+        /// </summary>
         private double[,,] Resilience { get; set; }
 
-        private double MaxEI;
-        private double HMaxEI;
-        private double MaxAVG;
-        private double HMaxAVG;
+        public double MaxEI { get; set; }
+        public double MinEI { get; set; }
+        public double HMaxEI { get; set; }
+        public double MaxAVG { get; set; }
+        public double HMaxAVG { get; set; }
 
         // Координаты максимума
         private int MaxI;

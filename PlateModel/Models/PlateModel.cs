@@ -49,7 +49,7 @@ namespace WPFPlateModel.Models
             DQL = 0.1;
 
             LoadType = IPL.Both;
-            ICON = 2;
+            ICON = 4;
             QK = 1;
             G1 = 0.57;
 

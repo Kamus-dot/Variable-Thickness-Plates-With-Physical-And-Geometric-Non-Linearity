@@ -16,7 +16,7 @@ namespace CorrosionModel
         /// </summary>
         public virtual void StartLoad()
         {
-            INTEGER();
+            PhysicalProperties();
             QL = QL0;
             Q = QP0 == 0 ? DQP : QP0;
 
@@ -25,17 +25,17 @@ namespace CorrosionModel
             Varite();
             if (!JF) Param();
             else if (!IL) Var();
-            DeformationIntesivity(false);
-            Console.WriteLine($"{MaxEI} is Max Deformation Intensivity");
-            Console.WriteLine($"ПОПЕР.НАГР.={Q} ПРОД.НАГР.={QL} ПРОГИБ В ЦЕНТРЕ={WXY[N, N]}");
+            DeformationIntesivity();
+            Console.WriteLine($"Максимальная интенсивность деформации = {MaxEI}");
+            Console.WriteLine($"Поперечная нагрузка = {Q}; Продольная нагрузка = {QL}; Прогиб в центре = {WXY[N, N]}");
 
-            double PRO = PROGIB(WXY, N);
-            Console.WriteLine($"ПРОГИБ ПО ПЛАНУ = {PRO}");
+            double PRO = Deflection(WXY, N);
+            Console.WriteLine($"Прогиб по плану = {PRO}");
 
             SURFW();
             double VOL = Volume(H);
 
-            Console.WriteLine($"ОБЬЕМ ПЛАСТИНКИ = {VOL}");
+            Console.WriteLine($"Объём пластины = {VOL}");
 
             switch (LoadType)
             {
@@ -71,6 +71,7 @@ namespace CorrosionModel
                 while (Math.Abs(QL) <= Math.Abs(QLE) || Math.Abs(Q) <= Math.Abs(QPE));
                 break;
             }
+            MinEI = FindMinEI(DefInt);
         }
     }
 }

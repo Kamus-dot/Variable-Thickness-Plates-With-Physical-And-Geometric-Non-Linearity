@@ -8,7 +8,7 @@ namespace CorrosionModel
 {
     public partial class MathCorrosionModel
     {
-        public static double PROGIB(double[,] H, int N)
+        public static double Deflection(double[,] H, int N)
         {
             int N1 = N + 1;
             double[] S1 = new double[N1];

@@ -7,7 +7,6 @@ using System.Windows.Input;
 
 namespace WPFPlateModel.ViewModels
 {
-
     public class RelayCommand : ICommand
     {
         private readonly Action<object> _execute;

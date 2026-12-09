@@ -57,8 +57,8 @@ namespace CorrosionModel
                 }
                 Console.WriteLine($"Время: {t}, Шаг по времени: {Delta_t}");
 
-                if (!JF) INTEGER(1, PLAST);
-                else INTEGER();
+                if (!JF) PhysicalProperties(Plast);
+                else PhysicalProperties();
                 CycleBuild();
 
                 if (SIG(MaxEI) >= TensileStrength) throw new Exception("Конец");
@@ -83,7 +83,7 @@ namespace CorrosionModel
             Console.WriteLine($"At: x={MaxI}, y={MaxJ}, z={MaxK}");
             Console.WriteLine($"ПОПЕР.НАГР.={Q} ПРОД.НАГР.={QL} ПРОГИБ В ЦЕНТРЕ={WXY[N, N]}");
 
-            double PRO = PROGIB(WXY, N);
+            double PRO = Deflection(WXY, N);
             Console.WriteLine($"ПРОГИБ ПО ПЛАНУ = {PRO}");
 
             SURFW();

@@ -25,7 +25,7 @@ namespace CorrosionModel
                 if (JF) return;
                 if (IL) Varite();
                 else Var();
-                INTEGER(omega, PLAST);
+                PhysicalProperties(Plast, omega);
                 P2 = EMIN;
                 double diff = P2 - P1;
                 if (Count > 0 && diff * prevDiff < 0)

@@ -22,7 +22,7 @@ namespace CorrosionModel
             if (a == 0) return 0;
             if (y == null) throw new ArgumentNullException(nameof(y));
             if (n <= 0) throw new ArgumentOutOfRangeException(nameof(n));
-            if (y.Length < n + 1) throw new ArgumentException("Массив y короче n+1", nameof(y));
+            if (y.Length < n + 1) throw new ArgumentException("Массив короче n+1", nameof(y));
 
             double h = a / n;
 
