@@ -20,8 +20,8 @@ namespace CorrosionModel
         public static double Integrate(double[] y, double a, int n)
         {
             if (a == 0) return 0;
-            if (y == null) throw new ArgumentNullException(nameof(y));
-            if (n <= 0) throw new ArgumentOutOfRangeException(nameof(n));
+            ArgumentNullException.ThrowIfNull(y);
+            ArgumentOutOfRangeException.ThrowIfNegativeOrZero(n);
             if (y.Length < n + 1) throw new ArgumentException("Массив короче n+1", nameof(y));
 
             double h = a / n;

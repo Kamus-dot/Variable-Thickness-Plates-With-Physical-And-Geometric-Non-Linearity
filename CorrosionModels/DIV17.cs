@@ -12,7 +12,6 @@ namespace CorrosionModel
     {
         public virtual void Start()
         {
-
             int N1 = N + 1;
             int M1 = N + 3;
 
@@ -37,6 +36,7 @@ namespace CorrosionModel
                     XF[K, I + 1] = P;
                 }
             }
+            StartLoad();
         }
     }
 }

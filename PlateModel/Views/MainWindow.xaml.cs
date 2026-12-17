@@ -8,6 +8,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
+using WPFPlateModel.Models;
 using WPFPlateModel.ViewModels;
 
 namespace WPFPlateModel
@@ -17,10 +18,10 @@ namespace WPFPlateModel
     /// </summary>
     public partial class MainWindow : Window
     {
-        public MainWindow(MainViewModel viewModel)
+        public MainWindow(PlateModel model, Func<PlateModel, MainViewModel> func)
         {
             InitializeComponent();
-            DataContext = viewModel;
+            DataContext = func(model);
         }
     }
 }

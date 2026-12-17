@@ -21,18 +21,6 @@ namespace WPFPlateModel.Behaviors
         public static readonly DependencyProperty TabElementProperty = DependencyProperty.Register(
             nameof(TabElement), typeof(FrameworkElement), typeof(InfoPanelBehavior));
 
-        /// <summary>
-        /// Slider у которого меняется толщина
-        /// </summary>
-        public static readonly DependencyProperty SliderElementProperty = DependencyProperty.Register(
-            nameof(SliderElement), typeof(Slider), typeof(InfoPanelBehavior));
-
-        public Slider SliderElement 
-        {
-            get => (Slider)GetValue(SliderElementProperty);
-            set => SetValue(SliderElementProperty, value);
-        }
-
         public TimeSpan Duration
         {
             get => (TimeSpan)GetValue(DurationProperty);
@@ -52,9 +40,7 @@ namespace WPFPlateModel.Behaviors
                 var sb = new Storyboard();
 
                 var widthAnim = new DoubleAnimation(0, _actWidth, Duration);
-                var rotateAnim = new DoubleAnimation(180, 360, Duration);
-                var marginAnim = new ThicknessAnimation(new Thickness(-40, 10, 10, 10), 
-                    new Thickness(-10, 10, 10, 10), Duration);
+                var rotateAnim = new DoubleAnimation(180, 0, Duration);
 
                 Storyboard.SetTargetProperty(rotateAnim, new PropertyPath("RenderTransform.Angle"));
                 Storyboard.SetTarget(rotateAnim, AssociatedObject);
@@ -74,8 +60,6 @@ namespace WPFPlateModel.Behaviors
                 var sb = new Storyboard();
                 var widthAnim = new DoubleAnimation(_actWidth, 0, Duration);
                 var rotateAnim = new DoubleAnimation(0, 180, Duration);
-                var marginAnim = new ThicknessAnimation(new Thickness(-10, 10, 10, 10), 
-                    new Thickness(-40, 10, 10, 10), Duration);
 
                 Storyboard.SetTargetProperty(widthAnim, new PropertyPath(FrameworkElement.WidthProperty));
                 Storyboard.SetTarget(widthAnim, TabElement);
@@ -84,10 +68,6 @@ namespace WPFPlateModel.Behaviors
                 Storyboard.SetTargetProperty(rotateAnim, new PropertyPath("RenderTransform.Angle"));
                 Storyboard.SetTarget(rotateAnim, AssociatedObject);
                 sb.Children.Add(rotateAnim);
-
-                //Storyboard.SetTargetProperty(marginAnim, new PropertyPath(FrameworkElement.MarginProperty));
-                //Storyboard.SetTarget(marginAnim, AssociatedObject);
-                //sb.Children.Add(marginAnim);
 
                 sb.Begin();
             }

@@ -11,17 +11,19 @@ using System.Windows.Media.Effects;
 using System.Windows.Threading;
 using WPFPlateModel.Models;
 using WPFPlateModel;
+using WPFPlateModel.Helpers;
+using RelayCommand = WPFPlateModel.Helpers.RelayCommand;
 
 
 namespace WPFPlateModel.ViewModels
 {
-    public partial class EntranceViewModel(PlateModel model) : ObservableObject, INotifyDataErrorInfo
+    public partial class EntranceViewModel(PlateModel model, Func<PlateModel, MainWindow> func) : ObservableObject, INotifyDataErrorInfo
     {
+        public EntranceViewModel(Func<PlateModel, MainWindow> func) : this(new PlateModel(), func) { }
+
+        private readonly Func<PlateModel, MainWindow> _func = func;
+
         private readonly PlateModel _plate = model ?? throw new ArgumentNullException(nameof(model));
-
-        public PlateModel Model => _plate;
-
-        public EntranceViewModel() : this(new PlateModel()) { }
 
         #region Exception Handeling
 
@@ -154,7 +156,7 @@ namespace WPFPlateModel.ViewModels
             }
         }
         private int? _nt = model.NT;
-        
+
         /// <summary>
         /// Число членов ряда базисной функции
         /// </summary>
@@ -405,6 +407,31 @@ namespace WPFPlateModel.ViewModels
             }
         }
         private double? _ts = model.TensileStrength;
+
+        public double? MechanochemicalParameter
+        {
+            get => _k;
+            set
+            {
+                _k = value;
+                if (value is null)
+                {
+                    ErrorsAdd(nameof(MechanochemicalParameter), new ArgumentNullException(nameof(MechanochemicalParameter)).Message);
+                    return;
+                }
+                try
+                {
+                    _plate.K = value.Value;
+                    OnPropertyChanged();
+                    ErrorsClear(nameof(MechanochemicalParameter));
+                }
+                catch (Exception e)
+                {
+                    ErrorsAdd(nameof(MechanochemicalParameter), e.Message);
+                }
+            }
+        }
+        private double? _k = model.K;
 
         /// <summary>
         /// Погрешность вычислений в методе переменных параметров упругости
@@ -822,7 +849,7 @@ namespace WPFPlateModel.ViewModels
         public RelayCommand<string> UpdateCommand => new(execute: OnPropertyChanged);
         private void Apply()
         {
-            var mainWindow = new MainWindow(new MainViewModel(_plate));
+            var mainWindow = _func(_plate);
             mainWindow.Show();
             IsWindowClosed = true;
         }

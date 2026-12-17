@@ -17,7 +17,7 @@ namespace WPFPlateModel.Models
         public override void Initialize()
         {
             // Инициализация входных параметров по умолчанию
-            N = 4;
+            N = 20;
             NT = 8;
             NM = 3;
             EPSP = 0.01;
@@ -28,6 +28,7 @@ namespace WPFPlateModel.Models
             OMY = 1.94;
             ES = 0.69;
             SS = 2.07;
+            K = 0.0089;
             TensileStrength = 2.68;
 
             G[0] = -1;

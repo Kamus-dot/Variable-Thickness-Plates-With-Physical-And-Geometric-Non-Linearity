@@ -1,40 +1,31 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
-using CommunityToolkit.Mvvm.Input;
+using CorrosionModel;
 using HelixToolkit;
 using HelixToolkit.Geometry;
 using HelixToolkit.Maths;
 using HelixToolkit.SharpDX;
-using HelixToolkit.Wpf;
 using HelixToolkit.Wpf.SharpDX;
-using Microsoft.Win32.SafeHandles;
-using System;
-using System.Drawing;
 using System.IO;
-using System.Linq;
-using System.Net.WebSockets;
 using System.Numerics;
 using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Media;
-using System.Windows.Media.Animation;
-using System.Windows.Media.Imaging;
-using System.Windows.Media.Media3D;
-using System.Windows.Navigation;
 using WPFPlateModel.Models;
-using static System.Windows.Forms.VisualStyles.VisualStyleElement.TrayNotify;
 using Color = System.Windows.Media.Color;
 using Colors = System.Windows.Media.Colors;
-using Media3D = System.Windows.Media.Media3D;
 using MeshGeometry3D = HelixToolkit.SharpDX.MeshGeometry3D;
-using Point3D = System.Windows.Media.Media3D.Point3D;
 using Transform3D = System.Windows.Media.Media3D.Transform3D;
 using Vector3D = System.Windows.Media.Media3D.Vector3D;
-
+using System.Threading.Channels;
+using WPFPlateModel.Helpers;
+using static WPFPlateModel.PlateStateStorage;
+using System.Windows.Documents;
 
 namespace WPFPlateModel.ViewModels
 {
     public partial class MainViewModel : ObservableObject
     {
+        [ObservableProperty]
+        public PlateStateStorage plateStateStorage;
+
         private readonly PlateModel _plate;
 
         [ObservableProperty]
@@ -61,6 +52,9 @@ namespace WPFPlateModel.ViewModels
         [ObservableProperty]
         private Vector3D upDirection = new(0, 1, 0);
 
+        [ObservableProperty]
+        Dictionary<double, InfoPlateModel> dict = new Dictionary<double, InfoPlateModel>();
+
         public LineGeometry3D AxisModel { get; }
 
         [ObservableProperty]
@@ -69,32 +63,35 @@ namespace WPFPlateModel.ViewModels
 
         public double Limit { get; set; }
 
-        public Stream? BackgroundTexture { get; }
-        public RelayCommand<double> RotationCommand => new(execute: Rotation);
+        public readonly int N;
+        public readonly float H0;
+        public readonly float Min;
 
-        public void Rotation(double width)
+        public NotifyTaskCompletion<bool> ExecutionTask { get; set; }
+
+        public Color SlideColor { get; set; }
+
+        public Stream? BackgroundTexture { get; }
+        public MainViewModel(PlateModel plate, PlateStateStorage stateStorage)
         {
-           if (width == 0)
-            {
-                Storyboard anim = new Storyboard();
-            }
-        }
-        public MainViewModel() : this(new PlateModel()) { }
-        public MainViewModel(PlateModel plate)
-        {
+            plate.Start();
             _plate = plate;
-            try
-            {
-                _plate.Start();
-                _plate.StartLoad();
-                _plate.Cycle(_plate.Plast);
-            }
-            catch (Exception e) { MessageBox.Show(e.Message); }
-            Limit = _plate.Plast(_plate.MaxEI);
+            plateStateStorage = stateStorage;
+
+            var channel = Channel.CreateUnbounded<State>();
+
+            ExecutionTask = new NotifyTaskCompletion<bool>(GetDataAsync(channel));
+
+            Limit = plate.TensileStrength;
+            N = plate.N;
+            H0 = (float)plate.H0;
+            Min = (float)plate.Plast(plate.MinEI);
+
             effectsManager = new DefaultEffectsManager();
 
+
             // Камера
-            Camera = new HelixToolkit.Wpf.SharpDX.PerspectiveCamera()
+            Camera = new PerspectiveCamera()
             {
                 Position = new System.Windows.Media.Media3D.Point3D(0, 0, 10),
                 LookDirection = new System.Windows.Media.Media3D.Vector3D(0, 0, -10),
@@ -121,10 +118,12 @@ namespace WPFPlateModel.ViewModels
                 Color = Colors.White,
                 ArrowSize = 0.05
             };
-            model = ModelMeshSetUp();
+
             var palette = Enumerable.Range(0, 12)
                          .Select(i => GetHeatMapColor(i / 11f))
                          .ToList();
+
+            model = ModelMeshSetUp(new InfoPlateModel(plate));
 
             modelMaterial = new ColorStripeMaterial
             {
@@ -149,15 +148,13 @@ namespace WPFPlateModel.ViewModels
         /// <summary>
         /// Постороение модели типа MeshGeometry3D
         /// </summary>
-        private MeshGeometry3D ModelMeshSetUp()
+        private MeshGeometry3D ModelMeshSetUp(InfoPlateModel plate)
         {
             var meshBuilder = new MeshBuilder(false, true, true);
-            int N = _plate.N;
             int N2 = 2 * N;
             int N21 = N2 + 1;
-            float _H0_Div2 = -(float)_plate.H0 / 2.0f;
+            float _H0_Div2 = -H0 / 2.0f;
             float Step = 1.0f / N2;
-            double min = _plate.Plast(_plate.MinEI);
             FastList<Vector3> upPos = [];
             FastList<Vector3> dnPos = [];
             FastList<Vector2> upTextCoords = [];
@@ -285,18 +282,18 @@ namespace WPFPlateModel.ViewModels
                 if (i_flag < 0) i = N2 - i;
                 if (j_flag < 0) j = N2 - j;
 
-                return new Vector3(SI + Step * (float)_plate.U[i, j, z],
-                    SJ + Step * (float)_plate.V[i, j, z],
-                    z * (float)_plate.H[i, j] + _H0_Div2 - (float)_plate.WXY[i, j]);
+                return new Vector3(SI + Step * (float)plate.U[i, j, z],
+                    SJ + Step * (float)plate.V[i, j, z],
+                    z * (float)plate.H[i, j] + _H0_Div2 - (float)plate.W[i, j]);
             }
 
             float ColorCoeffiсient(int i, int j, int z)
             {
-                int N2 = 2 * _plate.N;
-                if (i > _plate.N) i = N2 - i;
-                if (j > _plate.N) j = N2 - j;
+                int N2 = 2 * N;
+                if (i > N) i = N2 - i;
+                if (j > N) j = N2 - j;
 
-                return (float)((_plate.Plast(_plate.DefInt[i, j, z]) - min) / Limit);
+                return (float)((_plate.Plast(plate.DefInt[i, j, z]) - Min) / Limit);
             }
         }
 
@@ -312,7 +309,48 @@ namespace WPFPlateModel.ViewModels
             float b = Math.Clamp(1.5f - Math.Abs(4f * t - 1f), 0f, 1f);
 
             return new Color4(r, g, b, 1.0f);
-        } 
+        }
+
+        public async Task<bool> GetDataAsync(Channel<State> channel)
+        {
+
+            Task producer = ProduceDataAsync(channel.Writer);
+            Task consumer = ConsumeDataAsync(channel.Reader);
+
+            await Task.WhenAll(producer, consumer);
+
+            MessageBox.Show("Nailed it!!!");
+
+            return true;
+            
+            async Task ProduceDataAsync(ChannelWriter<State> writer)
+            {
+                try
+                {
+                    await foreach ((double a, MathCorrosionModel b) in _plate.CollectionCycleAsync(_plate.Plast))
+                    {
+                        State state = new(a, new InfoPlateModel(b));
+                        writer.TryWrite(state);
+                    }
+                }
+                catch (Exception e)
+                {
+                    MessageBox.Show(e.Message);
+                }
+                finally
+                {
+                    writer.TryComplete();
+                }
+            }
+
+            async Task ConsumeDataAsync(ChannelReader<State> reader)
+            {
+                await foreach (var item in reader.ReadAllAsync())
+                {
+                    Dict.Add(item.Time, item.InfoPlate);
+                }
+            }
+        }
     }
 }
 

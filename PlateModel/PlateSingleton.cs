@@ -4,6 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CorrosionModel;
 using WPFPlateModel.Models;
 
 namespace WPFPlateModel
@@ -13,13 +14,9 @@ namespace WPFPlateModel
     /// </summary>
     public partial class PlateStateStorage : ObservableObject
     {
-        public PlateStateStorage() { }
-        public PlateStateStorage(double t, PlateModel plateModel)
-        {
-            _plateShifts.Add(t, plateModel);
-        }
-
         [ObservableProperty]
-        private Dictionary<double, PlateModel> _plateShifts = [];
+        public IAsyncEnumerable<State>? plateShifts;
+
+        public record State(double Time, InfoPlateModel InfoPlate);
     }
 }

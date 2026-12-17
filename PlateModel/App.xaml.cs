@@ -1,4 +1,5 @@
 ﻿using CorrosionModel;
+using WPFPlateModel.Models;
 using Microsoft.Extensions.DependencyInjection;
 using System.Windows;
 using WPFPlateModel.ViewModels;
@@ -28,6 +29,12 @@ namespace WPFPlateModel
         private void ConfigureServices(IServiceCollection services)
         {
             services.AddSingleton<PlateStateStorage>();
+            services.AddSingleton<Func<MainWindow>>(sp => 
+            () => sp.GetRequiredService<MainWindow>());
+            services.AddSingleton<Func<PlateModel, MainViewModel>>( sp =>
+            plate => ActivatorUtilities.CreateInstance<MainViewModel>(sp, plate));
+            services.AddSingleton<Func<PlateModel, MainWindow>>(sp =>
+            plate => ActivatorUtilities.CreateInstance<MainWindow>(sp, plate));
             services.AddSingleton<MainViewModel>();
             services.AddSingleton<MainWindow>();
             services.AddTransient<EntranceViewModel>();

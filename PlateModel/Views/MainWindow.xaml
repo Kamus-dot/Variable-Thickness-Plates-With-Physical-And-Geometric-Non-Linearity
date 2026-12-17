@@ -84,7 +84,16 @@
                         Width="{Binding Path=Width, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=Grid}}"
                         Panel.ZIndex="1"
                         AutoToolTipPlacement="TopLeft"
-                        Style="{StaticResource GreenSliderStyle}" />
+                        Background="{StaticResource myGradient}"
+                        Maximum="0"
+                        Style="{StaticResource GreenSliderStyle}">
+                        <i:Interaction.Behaviors>
+                            <b:PlateStateBehavior x:Name="PlateBehavior" Collection="{Binding Dict}" />
+                        </i:Interaction.Behaviors>
+                        <i:Interaction.Triggers>
+                        </i:Interaction.Triggers>
+
+                    </Slider>
                 </Grid>
                 <Border
                     x:Name="ParameterTab"
@@ -125,20 +134,41 @@
                                     Style="{StaticResource SectionSubheaderStyle}"
                                     Text="0.34342" />
                             </StackPanel>
-                            <WrapPanel Orientation="Horizontal" TextBlock.TextAlignment="Left">
+                            <StackPanel Orientation="Horizontal" TextBlock.TextAlignment="Left">
                                 <TextBlock Style="{StaticResource SectionHeaderStyle}" Text="Максимальная интенсивность напряжений:" />
                                 <TextBlock
                                     Margin="5,2.5,0,0"
                                     Style="{StaticResource SectionSubheaderStyle}"
                                     Text="0.424342" />
-                            </WrapPanel>
-                            <WrapPanel Orientation="Horizontal" TextBlock.TextAlignment="Left">
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" TextBlock.TextAlignment="Left">
                                 <TextBlock Style="{StaticResource SectionHeaderStyle}" Text="Минимальная интенсивность напряжений:" />
                                 <TextBlock
                                     Margin="5,2.5,0,0"
                                     Style="{StaticResource SectionSubheaderStyle}"
                                     Text="0.424342" />
-                            </WrapPanel>
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" TextBlock.TextAlignment="Left">
+                                <TextBlock Style="{StaticResource SectionHeaderStyle}" Text="Поперечная нагрузка:" />
+                                <TextBlock
+                                    Margin="5,2.5,0,0"
+                                    Style="{StaticResource SectionSubheaderStyle}"
+                                    Text="0.424342" />
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" TextBlock.TextAlignment="Left">
+                                <TextBlock Style="{StaticResource SectionHeaderStyle}" Text="Продольная нагрузка:" />
+                                <TextBlock
+                                    Margin="5,2.5,0,0"
+                                    Style="{StaticResource SectionSubheaderStyle}"
+                                    Text="0.424342" />
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" TextBlock.TextAlignment="Left">
+                                <TextBlock Style="{StaticResource SectionHeaderStyle}" Text="Количество вызовов:" />
+                                <TextBlock
+                                    Margin="5,2.5,0,0"
+                                    Style="{StaticResource SectionSubheaderStyle}"
+                                    Text="{Binding ElementName=PlateBehavior, Path=AmountOfCalls}" />
+                            </StackPanel>
                         </StackPanel>
                     </Border>
                 </Border>

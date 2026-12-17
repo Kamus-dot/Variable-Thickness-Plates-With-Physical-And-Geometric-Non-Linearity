@@ -6,9 +6,10 @@ namespace WPFPlateModel
 {
     public partial class EntranceWindow : Window
     {
-        public EntranceWindow()
+        public EntranceWindow(EntranceViewModel viewModel)
         {
             InitializeComponent();
+            DataContext = viewModel;
         }
     }
 }

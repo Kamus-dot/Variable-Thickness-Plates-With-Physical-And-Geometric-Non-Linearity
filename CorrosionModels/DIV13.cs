@@ -29,5 +29,29 @@ namespace CorrosionModel
             }
             return Integrate(S2, C, M - 1);
         }
+        /// <summary>
+        /// Функционал нагрузки
+        /// </summary>
+        /// <param name="Q">Поперечная нагрузка</param>
+        /// <param name="W">Прогиб</param>
+        /// <returns></returns>
+        /// <exception cref="ArgumentOutOfRangeException"></exception>
+        public static double Load(double[,] Q, double[,] W)
+        {
+
+            int M = W.GetLength(0);
+            double[] S1 = new double[M];
+            double[] S2 = new double[M];
+            double C = 1;
+            for (int I = 0; I < M; I++)
+            {
+                for (int J = 0; J < M; J++)
+                {
+                    S1[J] = Q[I, J] * W[I, J];
+                }
+                S2[I] = Integrate(S1, C, M - 1);
+            }
+            return Integrate(S2, C, M - 1);
+        }
     }
 }

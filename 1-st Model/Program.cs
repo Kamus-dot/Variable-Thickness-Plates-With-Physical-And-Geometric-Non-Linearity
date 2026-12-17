@@ -1,5 +1,4 @@
 ﻿using CorrosionModel;
-using System.Security.Cryptography.X509Certificates;
 public class Program
 {
     // Точка входа программы.
@@ -8,17 +7,17 @@ public class Program
         MathCorrosionModel m = new();
         MathCorrosionModel model = new()
         {
-            N = 4,
+            N = 16,
             NT = 8,
-            ICON = 2,
+            ICON = 6,
             QL0 = 0.5,
             DQL = 0.1,
             DQP = 0.1,
             LoadType = MathCorrosionModel.IPL.Transverse,
+            K = 0.0089
             //CorrosionModel = MathCorrosionModel.CorrosionModels.Gutman
         };
         model.Start();
-        model.StartLoad();
         try
         {
             m = model.Cycle(model.Plast);

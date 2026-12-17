@@ -13,10 +13,6 @@
         Background="{DynamicResource EntranceBackgroundBrush}"
         UseLayoutRounding="True">
 
-    <Window.DataContext>
-        <vm:EntranceViewModel/>
-    </Window.DataContext>
-
     <Window.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
@@ -134,6 +130,11 @@
                     <TextBox x:Name="TensileStrength" Style="{StaticResource TextBoxDefault}" 
                              Text="{Binding TensileStrength, Mode=TwoWay, FallbackValue='',
                         Converter={StaticResource StringToDouble}, ConverterParameter=TensileStrength}"/>
+                    
+                    <Label Content="Механохимический параметр:"/>
+                    <TextBox x:Name="MechanochemicalParameter" Style="{StaticResource TextBoxDefault}" 
+                             Text="{Binding MechanochemicalParameter, Mode=TwoWay, FallbackValue='',
+                        Converter={StaticResource StringToDouble}, ConverterParameter=MechanochemicalParameter}"/>
                 </StackPanel>
             </Border>
 

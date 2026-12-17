@@ -177,11 +177,11 @@ namespace CorrosionModel
         /// <summary>
         /// Поперечная нагрузка для уравнения прогибов
         /// </summary>
-        private double[,] QTW { get; set; }
+        public double[,] QTW { get; set; }
         /// <summary>
         /// Нагрузка для уравнения функции усилий
         /// </summary>
-        private double[,] QTF { get; set; }
+        public double[,] QTF { get; set; }
         /// <summary>
         /// Начальная толщина пластинки (значение толщины в каждой точке)
         /// </summary>
@@ -310,6 +310,12 @@ namespace CorrosionModel
         /// Количество шагов по времени
         /// </summary>
         public virtual double TimeLimit { get; set; }
+
+        /// <summary>
+        /// Безразмерный механохимический параметр  
+        /// </summary>
+        public double K { get; set; }
+
         /// <summary>
         /// Матрица изменений толщины в результате коррозии
         /// </summary>

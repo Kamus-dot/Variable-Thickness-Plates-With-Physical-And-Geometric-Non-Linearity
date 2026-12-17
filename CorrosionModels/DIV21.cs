@@ -20,7 +20,6 @@ namespace CorrosionModel
             double A = 0.44;
             double B = 0.153;
             double Beta = 0.2;
-            double K = 0.0089;
 
             int N1 = N + 1;
 
