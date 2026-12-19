@@ -11,18 +11,18 @@ namespace WPFPlateModel.Models
     {
         public InfoPlateModel(MathCorrosionModel plate)
         {
-            H = plate.H;
+            H = (double[,])plate.H.Clone();
             Vol = MathCorrosionModel.Volume(plate.H);
-            W = plate.WXY;
-            DefInt = plate.DefInt;
+            W = (double[,])plate.WXY.Clone();
+            DefInt = (double[,,])plate.DefInt.Clone();
             QL = plate.QL;
             Q = MathCorrosionModel.Load(plate.QTW, W);
             ProW = MathCorrosionModel.Deflection(W, plate.N);
             MaxW = plate.WXY[plate.N, plate.N];
             MaxTens = plate.Plast(plate.MaxEI);
             MinTens = plate.Plast(plate.MinEI);
-            U = plate.U;
-            V = plate.V;
+            U = (double[,,])plate.U.Clone();
+            V = (double[,,])plate.V.Clone();
             H0 = plate.H0;
         }
 

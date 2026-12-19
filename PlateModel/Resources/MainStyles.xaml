@@ -34,7 +34,7 @@
                             <Track.DecreaseRepeatButton>
                                 <RepeatButton
                                     Height="8"
-                                    Background="Transparent"
+                                    Background="Black"
                                     BorderThickness="0"
                                     Command="Slider.DecreaseLarge"
                                     IsTabStop="False">
@@ -43,7 +43,7 @@
                                             <Border
                                                 Height="8"
                                                 VerticalAlignment="Center"
-                                                Background="{StaticResource myGradient}"
+                                                Background="{Binding RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=Slider}, Path=Background}"
                                                 CornerRadius="4,0,0,4" />
                                         </ControlTemplate>
                                     </RepeatButton.Template>

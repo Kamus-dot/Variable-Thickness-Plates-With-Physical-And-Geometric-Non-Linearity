@@ -17,7 +17,8 @@ using Vector3D = System.Windows.Media.Media3D.Vector3D;
 using System.Threading.Channels;
 using WPFPlateModel.Helpers;
 using static WPFPlateModel.PlateStateStorage;
-using System.Windows.Documents;
+using CommunityToolkit.Mvvm.Input;
+using RelayCommand = CommunityToolkit.Mvvm.Input.RelayCommand;
 
 namespace WPFPlateModel.ViewModels
 {
@@ -53,7 +54,7 @@ namespace WPFPlateModel.ViewModels
         private Vector3D upDirection = new(0, 1, 0);
 
         [ObservableProperty]
-        Dictionary<double, InfoPlateModel> dict = new Dictionary<double, InfoPlateModel>();
+        ObservableDictionary<double, InfoPlateModel> dict = [];
 
         public LineGeometry3D AxisModel { get; }
 
@@ -68,8 +69,6 @@ namespace WPFPlateModel.ViewModels
         public readonly float Min;
 
         public NotifyTaskCompletion<bool> ExecutionTask { get; set; }
-
-        public Color SlideColor { get; set; }
 
         public Stream? BackgroundTexture { get; }
         public MainViewModel(PlateModel plate, PlateStateStorage stateStorage)
@@ -120,7 +119,7 @@ namespace WPFPlateModel.ViewModels
             };
 
             var palette = Enumerable.Range(0, 12)
-                         .Select(i => GetHeatMapColor(i / 11f))
+                         .Select(i => MapHeat.GetHeatMapColor(i / 11f))
                          .ToList();
 
             model = ModelMeshSetUp(new InfoPlateModel(plate));
@@ -140,15 +139,16 @@ namespace WPFPlateModel.ViewModels
             //    RoughnessFactor = 0.5,
             //    EnableAutoTangent = true,
             //};
-            //model.IsDynamic = true;
+            model.IsDynamic = true;
             //modelTransform = new Media3D.TranslateTransform3D(0, 0, 0);
         }
-
 
         /// <summary>
         /// Постороение модели типа MeshGeometry3D
         /// </summary>
-        private MeshGeometry3D ModelMeshSetUp(InfoPlateModel plate)
+        
+        /// todo: Handle Exceptions
+        public MeshGeometry3D ModelMeshSetUp(InfoPlateModel plate)
         {
             var meshBuilder = new MeshBuilder(false, true, true);
             int N2 = 2 * N;
@@ -269,6 +269,7 @@ namespace WPFPlateModel.ViewModels
             var mesh = meshBuilder.ToMeshGeometry3D();
             mesh.UpdateTextureCoordinates();
             mesh.UpdateNormals();
+            mesh.IsDynamic = true;
             return mesh;
 
             Vector3 VectorBuild(int i, int j, int z)
@@ -297,21 +298,7 @@ namespace WPFPlateModel.ViewModels
             }
         }
 
-        /// <summary>
-        /// Инженерная тепловая палитра (Jet): 0.0 = Синий (мин), 0.5 = Зеленый, 1.0 = Красный (макс)
-        /// </summary>
-        private static Color4 GetHeatMapColor(float t)
-        {
-            t = Math.Clamp(t, 0f, 1f);
-
-            float r = Math.Clamp(1.5f - Math.Abs(4f * t - 3f), 0f, 1f);
-            float g = Math.Clamp(1.5f - Math.Abs(4f * t - 2f), 0f, 1f);
-            float b = Math.Clamp(1.5f - Math.Abs(4f * t - 1f), 0f, 1f);
-
-            return new Color4(r, g, b, 1.0f);
-        }
-
-        public async Task<bool> GetDataAsync(Channel<State> channel)
+        private async Task<bool> GetDataAsync(Channel<State> channel)
         {
 
             Task producer = ProduceDataAsync(channel.Writer);
@@ -319,10 +306,8 @@ namespace WPFPlateModel.ViewModels
 
             await Task.WhenAll(producer, consumer);
 
-            MessageBox.Show("Nailed it!!!");
-
             return true;
-            
+
             async Task ProduceDataAsync(ChannelWriter<State> writer)
             {
                 try

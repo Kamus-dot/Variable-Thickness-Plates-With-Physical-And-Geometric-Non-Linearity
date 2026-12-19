@@ -61,11 +61,15 @@
                 <hx:DirectionalLight3D Direction="{Binding Camera.LookDirection}" Color="White" />
                 <hx:LineMaterialGeometryModel3D Geometry="{Binding AxisModel}" Material="{Binding AxisModelMaterial}" />
                 <hx:MeshGeometryModel3D
+                    x:Name="Model"
                     CullMode="Back"
                     Geometry="{Binding Model}"
                     Material="{Binding ModelMaterial}"
-                    RenderWireframe="False"
-                    Transform="{Binding ModelTransform}" />
+                    RenderWireframe="False">
+                    <i:Interaction.Behaviors>
+                        <b:ModelBehavior x:Name="ModelBehavior" />
+                    </i:Interaction.Behaviors>
+                </hx:MeshGeometryModel3D>
             </hx:Viewport3DX>
             <Grid>
                 <Grid.RowDefinitions>
@@ -82,17 +86,22 @@
                         x:Name="TimeSlider"
                         Grid.Column="1"
                         Width="{Binding Path=Width, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=Grid}}"
-                        Panel.ZIndex="1"
                         AutoToolTipPlacement="TopLeft"
-                        Background="{StaticResource myGradient}"
-                        Maximum="0"
+                        AutoToolTipPrecision="4"
+                        IsSnapToTickEnabled="True"
                         Style="{StaticResource GreenSliderStyle}">
                         <i:Interaction.Behaviors>
-                            <b:PlateStateBehavior x:Name="PlateBehavior" Collection="{Binding Dict}" />
+                            <b:SliderBehavior x:Name="SliderBehavior" Collection="{Binding Dict}" />
                         </i:Interaction.Behaviors>
                         <i:Interaction.Triggers>
+                            <i:PropertyChangedTrigger Binding="{Binding ElementName=SliderBehavior, Path=Collection.Count}">
+                                <i:CallMethodAction MethodName="Collection_Changed" TargetObject="{Binding ElementName=SliderBehavior}" />
+                            </i:PropertyChangedTrigger>
+                            <i:EventTrigger EventName="ValueChanged">
+                                <i:CallMethodAction MethodName="Value_Changed" TargetObject="{Binding ElementName=SliderBehavior}" />
+                                <i:CallMethodAction MethodName="OnValueChanged" TargetObject="{Binding ElementName=ModelBehavior}" />
+                            </i:EventTrigger>
                         </i:Interaction.Triggers>
-
                     </Slider>
                 </Grid>
                 <Border
@@ -167,7 +176,7 @@
                                 <TextBlock
                                     Margin="5,2.5,0,0"
                                     Style="{StaticResource SectionSubheaderStyle}"
-                                    Text="{Binding ElementName=PlateBehavior, Path=AmountOfCalls}" />
+                                    Text="{Binding ElementName=SliderBehavior, Path=AmountOfCalls}" />
                             </StackPanel>
                         </StackPanel>
                     </Border>
