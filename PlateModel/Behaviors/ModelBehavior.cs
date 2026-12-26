@@ -1,14 +1,6 @@
-﻿using CommunityToolkit.Mvvm.Input;
-using HelixToolkit.Wpf.SharpDX;
+﻿using HelixToolkit.Wpf.SharpDX;
 using Microsoft.Xaml.Behaviors;
-using System;
-using System.Collections.Generic;
 using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Controls.Primitives;
-using System.Windows.Input;
-using System.Windows.Media;
-using WPFPlateModel.Helpers;
 using WPFPlateModel.Models;
 using WPFPlateModel.ViewModels;
 
@@ -18,9 +10,9 @@ namespace WPFPlateModel.Behaviors
     {
         public void OnValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
         {
-            double key = e.NewValue;
+            float key = (float)e.NewValue;
             var mvm = AssociatedObject.DataContext as MainViewModel;
-            if (mvm.Dict.TryGetValue(key, out InfoPlateModel? plate))
+            if (mvm.PlateStateStorage.Dict.TryGetValue(key, out InfoPlateModel? plate))
             {
                 AssociatedObject.Geometry = mvm.ModelMeshSetUp(plate);
             }

@@ -29,7 +29,7 @@ namespace CorrosionModel
                     H[i, j] -= corr;
                 }
             }
-            CorrosionExtrapolation();
+            ExtrapolationTemplet(Corrosion);
         }
         private double GutmanThickness(double t, double Tens)
         {

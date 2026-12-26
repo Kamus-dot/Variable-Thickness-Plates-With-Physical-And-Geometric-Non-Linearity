@@ -39,6 +39,11 @@ namespace WPFPlateModel
             services.AddSingleton<MainWindow>();
             services.AddTransient<EntranceViewModel>();
             services.AddTransient<EntranceWindow>();
+            services.AddTransient<GraphViewModel>();
+            services.AddSingleton<Func<string, GraphViewModel>>(sp => 
+            str => ActivatorUtilities.CreateInstance<GraphViewModel>(sp, str));
+            services.AddSingleton<Func<string, GraphWindow>>(sp => 
+            str => ActivatorUtilities.CreateInstance<GraphWindow>(sp, str));
         }
 
         protected override void OnExit(ExitEventArgs e)

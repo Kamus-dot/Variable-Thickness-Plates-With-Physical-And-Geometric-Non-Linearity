@@ -32,9 +32,13 @@ namespace CorrosionModel
                     double corr = Func * (1 + K * Sigma) * Delta_t;
                     Corrosion[i + 1, j + 1] += corr;
                     H[i, j] -= corr;
+                    if (H[i, j] <= 0.02)
+                    {
+                        throw new Exception("Достигнута критическая толщина (сквозная коррозия)");
+                    }
                 }
             }
-            CorrosionExtrapolation();
+            ExtrapolationTemplet(Corrosion);
         }
         private double DolinskyiThickness(double t, double Tens)
         {

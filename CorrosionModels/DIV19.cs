@@ -8,24 +8,25 @@ namespace CorrosionModel
 {
     public partial class MathCorrosionModel
     {
-        private void CorrosionExtrapolation()
+        public void ExtrapolationTemplet(double[,] M)
         {
-            int N3 = N + 3;
-            int N2 = N + 2;
             int N_1 = N - 1;
+            int N2 = N + 2;
+            int N3 = N + 3;
+            int N4 = N + 4;
 
-            for (int i = 0; i < N3; i++)
+            for (int i = 0; i < N4; i++)
             {
-                Corrosion[i, N2] = Corrosion[i, N];
-                Corrosion[N2, i] = Corrosion[N, i];
-                Corrosion[N3, i] = Corrosion[N_1, i];
-                Corrosion[i, N3] = Corrosion[i, N_1];
-                Corrosion[0, i] = 3.0 * Corrosion[1, i] - 3.0 * Corrosion[2, i] + Corrosion[3, i];
-                Corrosion[i, 0] = 3.0 * Corrosion[i, 1] - 3.0 * Corrosion[i, 2] + Corrosion[i, 3];
+                M[i, 0] = 2 * M[i, 2] - M[i, 1];
+                M[i, N2] = M[i, N];
+                M[i, N3] = M[i, N_1];
             }
-            Corrosion[0, 0] = 3.0 * Corrosion[0, 1] - 3.0 * Corrosion[0, 2] + Corrosion[0, 3];
-            Corrosion[N3, 0] = Corrosion[N_1, 0];
-            Corrosion[0, N3] = Corrosion[0, N_1];
+            for (int i = 0; i < N4; i++)
+            {
+                M[0, i] = 2 * M[2, i] - M[1, i];
+                M[N2, i] = M[N, i];
+                M[N3, i] = M[N_1, i];
+            }
         }
     }
 }

@@ -1,12 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Net.Security;
-using System.Numerics;
-using System.Security.Cryptography;
-using System.Text;
-using System.Threading.Tasks;
-using static System.Math;
+﻿using static System.Math;
 
 namespace CorrosionModel
 {
@@ -89,17 +81,20 @@ namespace CorrosionModel
             {
                 Lambda = 1 / this.Lambda;
                 if (QK == 1) { QL1 = 1; QL2 = 1; }
-                else { QL1 = 0; QL2 = 1; }
+                else { QL1 = 1; QL2 = 0; }
             }
             else
             {
                 Lambda = this.Lambda;
                 if (QK == 1) { QL1 = 1; QL2 = 1; }
-                else { QL1 = 1; QL2 = 0; }
+                else { QL1 = 0; QL2 = 1; }
             }
             double Lambda4 = Pow(Lambda, 4);
             double Lambda2 = Pow(Lambda, 2);
             double V4 = Pow(V2, 2);
+            double qScale = (IXY == 1) ? 1.0 : Lambda4;
+            double ql1Scale = (IXY == 1) ? Lambda2 : Lambda4;
+            double ql2Scale = (IXY == 1) ? 1.0 : Lambda2;
 
             // Экстраполяция и задание начальных значений функций прогиба
             for (int I = 0; I < NM; I++)
@@ -208,11 +203,13 @@ namespace CorrosionModel
                                 // Коэффициенты для уравнения прогибов
                                 C4 = Lambda4 * AZ[M3, L3] * XK3 * XI3;
                                 C3 = Lambda4 * 2 * D1AZY * XK3 * XI3;
-                                C2 = Lambda2 * ((2 * AZ_nu[M3, L3] + BZ[M3, L3]) * D2XK + (2 * D1AZ_nuX +
-                                    D1BZX) * D1XK + (Lambda2 * D2AZY + D2AZ_nuX + V2 * QL2 * QL) * XK3) * XI3;
-                                C1 = Lambda2 * ((2 * D1AZ_nuY + D1BZY) * D2XK + D2BZXY * D1XK) * XI3;
-                                C = (AZ[M3, M3] * D4XK + 2 * D1AZX * D3XK + (D2AZX + Lambda2 * D2AZ_nuY +
-                                    V2 * QL1 * QL) * D2XK) * XI3;
+                                C2 = Lambda2 * (2 * (AZ_nu[M3, L3] + BZ[M3, L3]) * D2XK +
+                                 2 * (D1AZ_nuX + D1BZX) * D1XK +
+                                 (Lambda2 * D2AZY + D2AZ_nuX) * XK3) * XI3 +
+                                 ql1Scale * V2 * QL1 * QL * XK3 * XI3;
+                                C1 = Lambda2 * 2 * ((D1AZ_nuY + D1BZY) * D2XK + D2BZXY * D1XK) * XI3;
+                                C = (AZ[M3, L3] * D4XK + 2 * D1AZX * D3XK + (D2AZX + Lambda2 * D2AZ_nuY)
+                                    * D2XK) * XI3 + ql2Scale * V2 * QL2 * QL * D2XK * XI3;
 
                                 if (!IL)
                                 {
@@ -257,21 +254,22 @@ namespace CorrosionModel
                                         2 * Corrosion[M4, L3] + 4 * Corrosion[M3, L3] - 2 * Corrosion[M2, L3] +
                                         Corrosion[M4, L2] - 2 * Corrosion[M3, L2] + Corrosion[M2, L2]);
 
-                                    Q = (AZ[M3, L3] * D4PHIX + 2 * D1AZX * D3PHIX + (D2AZX + Lambda2 * D2AZ_nuY) *
-                                        D2PHIX + Lambda2 * ((2 * D1AZ_nuY + D1BZY) * D3PHIXXY + D2BZXY * D2PHIXY +
-                                        (2 * AZ_nu[M3, L3] + BZ[M3, L3]) * D4PHIXXYY + (2 * D1AZ_nuX + D1BZX) *
-                                        D3PHIXYY + (Lambda2 * D2AZY + D2AZ_nuX) * D2PHIY +
-                                        Lambda2 * 2 * D1AZY * D3PHIY + Lambda2 * AZ[M3, L3] * D4PHIY)) * XI3 / 2
-                                        + 2 * V4 * QTW[M2, L2] * XI3;
+                                    //Q = (AZ[M3, L3] * D4PHIX + 2 * D1AZX * D3PHIX + (D2AZX + Lambda2 * D2AZ_nuY) *
+                                    //    D2PHIX + Lambda2 * (2 * (D1AZ_nuY + D1BZY) * D3PHIXXY + 2 * D2BZXY * D2PHIXY +
+                                    //    2 * (AZ_nu[M3, L3] + BZ[M3, L3]) * D4PHIXXYY + 2 * (D1AZ_nuX + D1BZX) *
+                                    //    D3PHIXYY + (Lambda2 * D2AZY + D2AZ_nuX) * D2PHIY +
+                                    //    Lambda2 * 2 * D1AZY * D3PHIY + Lambda2 * AZ[M3, L3] * D4PHIY)) * XI3 / 2
+                                    //    + qScale * V4 * QTW[M2, L2] * XI3;
+                                    Q = qScale * V4 * QTW[M2, L2] * XI3;
                                 }
                             }
                             else
-                            {
-                                double tilde_A1X = 2 / (Pow(A[M2, L3], 2) - Pow(A_nu[M2, L3], 2));
-                                double tilde_A3X = 2 / (Pow(A[M4, L3], 2) - Pow(A_nu[M4, L3], 2));
-                                double tilde_A1Y = 2 / (Pow(A[M3, L2], 2) - Pow(A_nu[M3, L2], 2));
-                                double tilde_A3Y = 2 / (Pow(A[M3, L4], 2) - Pow(A_nu[M3, L4], 2));
-                                double tilde_A = 2 / (Pow(A[M3, L3], 2) - Pow(A_nu[M3, L3], 2));
+                            { 
+                                double tilde_A1X = 1 / (Pow(A[M2, L3], 2) - Pow(A_nu[M2, L3], 2));
+                                double tilde_A3X = 1 / (Pow(A[M4, L3], 2) - Pow(A_nu[M4, L3], 2));
+                                double tilde_A1Y = 1 / (Pow(A[M3, L2], 2) - Pow(A_nu[M3, L2], 2));
+                                double tilde_A3Y = 1 / (Pow(A[M3, L4], 2) - Pow(A_nu[M3, L4], 2));
+                                double tilde_A = 1 / (Pow(A[M3, L3], 2) - Pow(A_nu[M3, L3], 2));
                                 double D1AY = (A[M3, L4] - A[M3, L2]) / 2;
                                 double D2AY = (A[M3, L4] - 2 * A[M3, L3] + A[M3, L2]);
                                 double D1AX = (A[M4, L3] - A[M2, L3]) / 2;
@@ -291,26 +289,26 @@ namespace CorrosionModel
                                 // Коэффициенты для уравненения усилий
                                 C4 = -Lambda4 * tilde_A * A[M3, L3] * XK3 * XI3;
                                 C3 = -Lambda4 * 2 * (D1tilde_AY * A[M3, L3] + D1AY * tilde_A) * XK3 * XI3;
-                                C2 = Lambda2 * 2 * (tilde_A * A_nu[M3, L3] - (1 / B[M3, L3])) * D2XK * XI3 +
-                                    2 * (D1tilde_AX * A_nu[M3, L3] + D1A_nuX * tilde_A +
-                                    (1 / Pow(B[M3, L3], 2)) * D1BX) * D1XK * XI3 - (Lambda2 * (D2tilde_AY *
-                                    A[M3, L3] + 2 * D1tilde_AY * D1AY + D2AY * tilde_A) - D2tilde_AX *
-                                    A_nu[M3, L3] - 2 * D1tilde_AX * D1A_nuX - D2A_nuX * tilde_A) * XK3 * XI3;
-                                C1 = Lambda2 * 2 * (D1tilde_AY * A_nu[M3, L3] + D1A_nuY * tilde_A +
-                                    (1 / Pow(B[M3, L3], 2)) * D1BY) * D2XK * XI3 - (2 / Pow(B[M3, L3], 2)) *
-                                    ((2 / B[M3, L3]) * D1BX * D1BY - D2BXY) * D1XK * XI3;
-                                C = -tilde_A * A[M3, L3] * D4XK * XI3 - 2 * (D1tilde_AX * A[M3, L3] +
-                                    D1AX * tilde_A) * D3XK * XI3 - (D2tilde_AX * A[M3, L3] + 2 * D1tilde_AX
-                                    * D1AX + D2AX * tilde_A + Lambda2 * (D2tilde_AY * A_nu[M3, L3] + 2 * D1tilde_AY
-                                    * D1A_nuY + D2A_nuY * tilde_A)) * D2XK * XI3;
+                                C2 = Lambda2 * ((2 * tilde_A * A_nu[M3, L3] - (1.0 / B[M3, L3])) * D2XK +
+                                    (2 * D1tilde_AX * A_nu[M3, L3] + 2 * D1A_nuX * tilde_A +
+                                     (1.0 / Pow(B[M3, L3], 2)) * D1BX) * D1XK) * XI3 -
+                                     (Lambda4 * (D2tilde_AY * A[M3, L3] + 2 * D1tilde_AY * D1AY + D2AY * tilde_A) -
+                                     Lambda2 * (D2tilde_AX * A_nu[M3, L3] + 2 * D1tilde_AX * D1A_nuX + D2A_nuX * tilde_A)) * XK3 * XI3;
+                                C1 = Lambda2 * ((2 * D1tilde_AY * A_nu[M3, L3] + 2 * D1A_nuY * tilde_A +
+                                     (1.0 / Pow(B[M3, L3], 2)) * D1BY) * D2XK -
+                                     (1.0 / Pow(B[M3, L3], 2)) * ((2.0 / B[M3, L3]) * D1BX * D1BY - D2BXY) * D1XK) * XI3;
+                                C = (-tilde_A * A[M3, L3] * D4XK - 2 * (D1tilde_AX * A[M3, L3] +
+                                    D1AX * tilde_A) * D3XK - (D2tilde_AX * A[M3, L3] + 2 * D1tilde_AX
+                                    * D1AX + D2AX * tilde_A - Lambda2 * (D2tilde_AY * A_nu[M3, L3] + 2 * D1tilde_AY
+                                    * D1A_nuY + D2A_nuY * tilde_A)) * D2XK) * XI3;
 
                                 if (KK == NM - 1)
                                 {
-                                    Q = (Lambda2 * (D2tilde_AY * A_nu[M3, L3] + 2 * D1tilde_AY * D1A_nuY + D2A_nuY *
-                                        tilde_A) - D2tilde_AX * A[M3, L3] - 2 * D1tilde_AX * D1AX - D2AX *
-                                        tilde_A) * V2 * QL2 * QL * XI3 + (D2tilde_AX * A_nu[M3, L3] +
-                                        2 * D1tilde_AX * D1A_nuX + D2A_nuX * tilde_A - Lambda2 * (D2tilde_AY *
-                                        A[M3, L3] + 2 * D1tilde_AY * D1AY + D2AY * tilde_A)) * V2 * QL * QL1 * XI3;
+                                    Q = (ql1Scale * (D2tilde_AY * A_nu[M3, L3] + 2 * D1tilde_AY * D1A_nuY + D2A_nuY *
+                                        tilde_A) - ql2Scale * (D2tilde_AX * A[M3, L3] + 2 * D1tilde_AX * D1AX + D2AX *
+                                        tilde_A)) * V2 * QL1 * QL * XI3 + (ql2Scale * (D2tilde_AX * A_nu[M3, L3] +
+                                        2 * D1tilde_AX * D1A_nuX + D2A_nuX * tilde_A) - ql1Scale * (D2tilde_AY *
+                                        A[M3, L3] + 2 * D1tilde_AY * D1AY + D2AY * tilde_A)) * V2 * QL * QL2 * XI3;
 
                                 }
                                 if (!IL)

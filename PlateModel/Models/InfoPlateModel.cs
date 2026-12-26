@@ -1,42 +1,38 @@
 ﻿using CorrosionModel;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace WPFPlateModel.Models
 {
     public class InfoPlateModel
     {
+        //todo: Убрать ненужные поля
         public InfoPlateModel(MathCorrosionModel plate)
         {
             H = (double[,])plate.H.Clone();
-            Vol = MathCorrosionModel.Volume(plate.H);
+            Vol = (float)MathCorrosionModel.Volume(plate.H);
             W = (double[,])plate.WXY.Clone();
             DefInt = (double[,,])plate.DefInt.Clone();
-            QL = plate.QL;
-            Q = MathCorrosionModel.Load(plate.QTW, W);
-            ProW = MathCorrosionModel.Deflection(W, plate.N);
-            MaxW = plate.WXY[plate.N, plate.N];
-            MaxTens = plate.Plast(plate.MaxEI);
-            MinTens = plate.Plast(plate.MinEI);
+            QL = (float)plate.QL;
+            Q = (float)MathCorrosionModel.Load(plate.QTW, W);
+            ProW = (float)MathCorrosionModel.Deflection(W, plate.N);
+            MaxW = (float)plate.WXY[plate.N, plate.N];
+            MaxTens = (float)plate.Plast(plate.MaxEI);
+            MinTens = (float)plate.Plast(plate.MinEI);
             U = (double[,,])plate.U.Clone();
             V = (double[,,])plate.V.Clone();
-            H0 = plate.H0;
+            N = plate.N;
         }
 
         public double[,] H { get; set; }
-        public double Vol { get; set; }
+        public float Vol { get; set; }
         public double[,] W { get; set; }
         public double[,,] DefInt { get; set; }
-        public double Q { get; set; }
-        public double QL { get; set; }
-        public double MaxW { get; set; }
-        public double ProW { get; set; }
-        public double MaxTens { get; set; }
-        public double MinTens { get; set; }
-        public double H0 { get; set; }
+        public float Q { get; set; }
+        public float QL { get; set; }
+        public float MaxW { get; set; }
+        public float ProW { get; set; }
+        public float MaxTens { get; set; }
+        public float MinTens { get; set; }
+        public int N { get; set; }
         public double[,,] U { get; set; }
         public double[,,] V { get; set; }
     }

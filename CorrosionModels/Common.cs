@@ -312,6 +312,11 @@ namespace CorrosionModel
         public virtual double TimeLimit { get; set; }
 
         /// <summary>
+        /// Текущее время
+        /// </summary>
+        public double Time;
+
+        /// <summary>
         /// Безразмерный механохимический параметр  
         /// </summary>
         public double K { get; set; }

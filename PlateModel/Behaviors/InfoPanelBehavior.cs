@@ -1,6 +1,4 @@
 ﻿using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Media;
 using System.Windows.Media.Animation;
 using Microsoft.Xaml.Behaviors;
 
@@ -35,7 +33,7 @@ namespace WPFPlateModel.Behaviors
         private double _actWidth;
         public void RunAnimation()
         {
-            if (TabElement.ActualWidth == 0)
+            if (TabElement.Width == 0)
             {
                 var sb = new Storyboard();
 
@@ -58,7 +56,7 @@ namespace WPFPlateModel.Behaviors
                 _actWidth = TabElement.ActualWidth;
 
                 var sb = new Storyboard();
-                var widthAnim = new DoubleAnimation(_actWidth, 0, Duration);
+                var widthAnim = new DoubleAnimation(TabElement.ActualWidth, 0, Duration);
                 var rotateAnim = new DoubleAnimation(0, 180, Duration);
 
                 Storyboard.SetTargetProperty(widthAnim, new PropertyPath(FrameworkElement.WidthProperty));

@@ -1,11 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Runtime.Intrinsics.Arm;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace CorrosionModel
+﻿namespace CorrosionModel
 {
     public partial class MathCorrosionModel
     {
@@ -25,17 +18,17 @@ namespace CorrosionModel
             Varite();
             if (!JF) Param();
             else if (!IL) Var();
-            DeformationIntesivity();
-            Console.WriteLine($"Максимальная интенсивность деформации = {MaxEI}");
-            Console.WriteLine($"Поперечная нагрузка = {Q}; Продольная нагрузка = {QL}; Прогиб в центре = {WXY[N, N]}");
+            DeformationIntensivity();
+            //Console.WriteLine($"Максимальная интенсивность деформации = {MaxEI}");
+            //Console.WriteLine($"Поперечная нагрузка = {Q}; Продольная нагрузка = {QL}; Прогиб в центре = {WXY[N, N]}");
 
             double PRO = Deflection(WXY, N);
-            Console.WriteLine($"Прогиб по плану = {PRO}");
+            //Console.WriteLine($"Прогиб по плану = {PRO}");
 
             SURFW();
             double VOL = Volume(H);
 
-            Console.WriteLine($"Объём пластины = {VOL}");
+            //Console.WriteLine($"Объём пластины = {VOL}");
 
             switch (LoadType)
             {

@@ -1,11 +1,8 @@
 ﻿using Microsoft.Xaml.Behaviors;
-using System;
-using System.Collections.Generic;
 using System.Windows;
 using WPFPlateModel.ViewModels;
 using System.Windows.Controls;
 using WPFPlateModel.Models;
-using System.Windows.Controls.Primitives;
 using System.Windows.Media;
 using WPFPlateModel.Helpers;
 
@@ -48,8 +45,8 @@ namespace WPFPlateModel.Behaviors
             var mvm = AssociatedObject.DataContext as MainViewModel;
             if (mvm is not null)
             { 
-                min = mvm.Min;
-                limit = mvm.Limit; 
+                min = Collection.First().Value.MaxTens;
+                limit = mvm.Limit - min; 
             }
             var brushColor = MapHeat.CreateHardBrush([.. (from x in Collection 
                                                       where AssociatedObject.Value >= x.Key 

@@ -3,15 +3,7 @@ using CommunityToolkit.Mvvm.Input;
 using CorrosionModel;
 using System.Collections;
 using System.ComponentModel;
-using System.Data;
-using System.Windows;
-using System.Windows.Forms;
-using System.Windows.Input;
-using System.Windows.Media.Effects;
-using System.Windows.Threading;
 using WPFPlateModel.Models;
-using WPFPlateModel;
-using WPFPlateModel.Helpers;
 using RelayCommand = WPFPlateModel.Helpers.RelayCommand;
 
 

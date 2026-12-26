@@ -17,7 +17,7 @@ namespace WPFPlateModel.Models
         public override void Initialize()
         {
             // Инициализация входных параметров по умолчанию
-            N = 20;
+            N = 16;
             NT = 8;
             NM = 3;
             EPSP = 0.01;
@@ -38,18 +38,18 @@ namespace WPFPlateModel.Models
             JF = false;
             IL = false;
 
-            Lambda = 1.0;
+            Lambda = 1.6;
             H0 = 0.749;
 
             QP0 = 0.1;
-            QPE = 100;
-            DQP = 0.5;
+            QPE = 10;
+            DQP = 0.2;
 
             QL0 = 0.1;
             QLE = 1.2;
             DQL = 0.1;
 
-            LoadType = IPL.Both;
+            LoadType = IPL.Transverse;
             ICON = 4;
             QK = 1;
             G1 = 0.57;

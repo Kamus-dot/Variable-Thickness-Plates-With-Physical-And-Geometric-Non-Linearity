@@ -18,7 +18,7 @@ using System.Threading.Channels;
 using WPFPlateModel.Helpers;
 using static WPFPlateModel.PlateStateStorage;
 using CommunityToolkit.Mvvm.Input;
-using RelayCommand = CommunityToolkit.Mvvm.Input.RelayCommand;
+using System.Diagnostics;
 
 namespace WPFPlateModel.ViewModels
 {
@@ -28,6 +28,14 @@ namespace WPFPlateModel.ViewModels
         public PlateStateStorage plateStateStorage;
 
         private readonly PlateModel _plate;
+
+        private readonly Func<string, GraphWindow> createGraph;
+
+        [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(SelectedItem))]
+        private float _key;
+        public InfoPlateModel? SelectedItem =>
+            PlateStateStorage.Dict.TryGetValue(Key, out InfoPlateModel? plate) ? plate : null;
 
         [ObservableProperty]
         private HelixToolkit.Wpf.SharpDX.Camera? camera;
@@ -53,9 +61,6 @@ namespace WPFPlateModel.ViewModels
         [ObservableProperty]
         private Vector3D upDirection = new(0, 1, 0);
 
-        [ObservableProperty]
-        ObservableDictionary<double, InfoPlateModel> dict = [];
-
         public LineGeometry3D AxisModel { get; }
 
         [ObservableProperty]
@@ -67,15 +72,17 @@ namespace WPFPlateModel.ViewModels
         public readonly int N;
         public readonly float H0;
         public readonly float Min;
+        public readonly float Lambda;
 
         public NotifyTaskCompletion<bool> ExecutionTask { get; set; }
 
         public Stream? BackgroundTexture { get; }
-        public MainViewModel(PlateModel plate, PlateStateStorage stateStorage)
+        public MainViewModel(PlateModel plate, PlateStateStorage stateStorage, Func<string, GraphWindow> func)
         {
             plate.Start();
             _plate = plate;
             plateStateStorage = stateStorage;
+            createGraph = func;
 
             var channel = Channel.CreateUnbounded<State>();
 
@@ -85,16 +92,16 @@ namespace WPFPlateModel.ViewModels
             N = plate.N;
             H0 = (float)plate.H0;
             Min = (float)plate.Plast(plate.MinEI);
+            Lambda = (float)plate.Lambda;
 
             effectsManager = new DefaultEffectsManager();
-
 
             // Камера
             Camera = new PerspectiveCamera()
             {
-                Position = new System.Windows.Media.Media3D.Point3D(0, 0, 10),
-                LookDirection = new System.Windows.Media.Media3D.Vector3D(0, 0, -10),
-                UpDirection = new System.Windows.Media.Media3D.Vector3D(0, 1, 0)
+                Position = new System.Windows.Media.Media3D.Point3D(0.5, 0, 5),
+                LookDirection = new System.Windows.Media.Media3D.Vector3D(0, 0, -5),
+                UpDirection = new System.Windows.Media.Media3D.Vector3D(0, 0.5, 0)
             };
 
             // Axis 
@@ -146,7 +153,7 @@ namespace WPFPlateModel.ViewModels
         /// <summary>
         /// Постороение модели типа MeshGeometry3D
         /// </summary>
-        
+
         /// todo: Handle Exceptions
         public MeshGeometry3D ModelMeshSetUp(InfoPlateModel plate)
         {
@@ -278,13 +285,13 @@ namespace WPFPlateModel.ViewModels
                 int j_flag = j < N ? 1 : -1;
 
                 float SI = i * Step;
-                float SJ = j * Step;
+                float SJ = Lambda * j * Step;
 
                 if (i_flag < 0) i = N2 - i;
                 if (j_flag < 0) j = N2 - j;
 
                 return new Vector3(SI + Step * (float)plate.U[i, j, z],
-                    SJ + Step * (float)plate.V[i, j, z],
+                    SJ + Lambda * Step * (float)plate.V[i, j, z],
                     z * (float)plate.H[i, j] + _H0_Div2 - (float)plate.W[i, j]);
             }
 
@@ -300,7 +307,6 @@ namespace WPFPlateModel.ViewModels
 
         private async Task<bool> GetDataAsync(Channel<State> channel)
         {
-
             Task producer = ProduceDataAsync(channel.Writer);
             Task consumer = ConsumeDataAsync(channel.Reader);
 
@@ -314,7 +320,7 @@ namespace WPFPlateModel.ViewModels
                 {
                     await foreach ((double a, MathCorrosionModel b) in _plate.CollectionCycleAsync(_plate.Plast))
                     {
-                        State state = new(a, new InfoPlateModel(b));
+                        State state = new((float)a, new InfoPlateModel(b));
                         writer.TryWrite(state);
                     }
                 }
@@ -332,9 +338,28 @@ namespace WPFPlateModel.ViewModels
             {
                 await foreach (var item in reader.ReadAllAsync())
                 {
-                    Dict.Add(item.Time, item.InfoPlate);
+                    PlateStateStorage.Dict.Add(item.Time, item.InfoPlate);
                 }
             }
+        }
+
+        [RelayCommand]
+        public void CreateGraph(string parameter)
+        {
+            var graph = createGraph(parameter);
+            graph.Show();
+        }
+
+        [RelayCommand]
+        public void OpenDocument()
+        {
+            string path = Path.Combine(AppContext.BaseDirectory, "Documentation", "Calculation note.pdf");
+            if (!File.Exists(path)) throw new FileNotFoundException($"Не удаётся найти указанный файл по пути: {path}");
+            Process.Start(new ProcessStartInfo
+            {
+                FileName = path,
+                UseShellExecute = true
+            });
         }
     }
 }
